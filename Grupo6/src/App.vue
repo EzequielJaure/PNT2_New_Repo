@@ -1,11 +1,19 @@
 <script setup></script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+
+<div>
+
+<nav>
+
+  <router-link to = "/">Home1</router-link>
+  <router-link to = "/Home2">Home2</router-link>
+  <router-link to = "/Home3">Home3</router-link>
+  <router-link to = "/Home4">Home4</router-link>
+</nav>
+
+</div>
+
 </template>
 
 <style scoped></style>
