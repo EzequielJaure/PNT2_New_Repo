@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory } from "vue-router";
 
 import Home from "../views/Home.vue";
-import Home2 from "../views/Home2.vue";
-import Home3 from "../views/Home3.vue";
+import Peliculas from "../views/Peliculas.vue";
+import Reservas from "../views/Reservas.vue";
 import Home4 from "../views/Home4.vue";
+import Login from "../views/Login.vue";
 
 const routes = [
   {
@@ -11,12 +12,18 @@ const routes = [
     component: Home
   },
   {
-    path: "/home2",
-    component: Home2
+    path: "/peliculas",
+    alias: "/Peliculas",
+    component: Peliculas
   },
   {
-    path: "/home3",
-    component: Home3
+    path: "/reservas",
+    alias: "/Reservas",
+    component: Reservas
+  },
+  {
+    path: "/login",
+    component: Login
   },
   {
     path: "/home4",

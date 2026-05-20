@@ -1,0 +1,64 @@
+<script setup>
+import { computed } from "vue";
+import { useAuthStore } from "../stores/auth";
+import { useCinemaStore } from "../stores/cinema";
+
+const authStore = useAuthStore();
+const cinemaStore = useCinemaStore();
+
+const reservasDelUsuario = computed(() => {
+  if (!authStore.isLoggedIn) {
+    return [];
+  }
+
+  return cinemaStore.reservations.filter((reservation) => {
+    if (reservation.userDni) {
+      return reservation.userDni === authStore.user.dni;
+    }
+
+    return reservation.userName === authStore.user.name;
+  });
+});
+</script>
+
+<template>
+  <section class="page">
+    <div class="section-heading">
+      <p class="eyebrow">Mis entradas</p>
+      <h1>Reservas</h1>
+    </div>
+
+    <div v-if="!authStore.isLoggedIn" class="empty-state">
+      <h2>Inicia sesion para ver tus reservas</h2>
+      <router-link class="button" to="/login">Ir a login</router-link>
+    </div>
+
+    <div v-else-if="reservasDelUsuario.length === 0" class="empty-state">
+      <h2>Todavia no tenes reservas</h2>
+      <router-link class="button" to="/peliculas">Reservar ahora</router-link>
+    </div>
+
+    <div v-else class="reservations-list">
+      <article
+        v-for="reservation in reservasDelUsuario"
+        :key="reservation.id"
+        class="reservation-card"
+      >
+        <div>
+          <h2>{{ reservation.movieTitle }}</h2>
+          <p>Funcion: {{ reservation.time }}</p>
+          <p>Asientos: {{ reservation.seats.join(", ") }}</p>
+          <p>DNI: {{ reservation.userDni || authStore.user.dni }}</p>
+          <small>Reserva #{{ reservation.id }}</small>
+        </div>
+        <button
+          class="button danger"
+          type="button"
+          @click="cinemaStore.cancelReservation(reservation.id)"
+        >
+          Cancelar
+        </button>
+      </article>
+    </div>
+  </section>
+</template>

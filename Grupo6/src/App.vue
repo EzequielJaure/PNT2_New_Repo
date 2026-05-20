@@ -1,17 +1,39 @@
-<script setup></script>
+<script setup>
+import { useAuthStore } from "./stores/auth";
+
+const authStore = useAuthStore();
+
+function cerrarSesion() {
+  authStore.logout();
+}
+</script>
 
 <template>
-  <div>
-    <nav>
-      <router-link to="/">Home1</router-link> |
-      <router-link to="/home2">Home2</router-link> |
-      <router-link to="/home3">Home3</router-link> |
-      <router-link to="/home4">Home4</router-link>
-    </nav>
+  <div class="app-shell">
+    <header class="topbar">
+      <router-link class="brand" to="/">Cine Grupo 6</router-link>
 
-    <router-view />
+      <nav>
+        <router-link to="/">Home</router-link>
+        <router-link to="/peliculas">Peliculas</router-link>
+        <router-link to="/reservas">Reservas</router-link>
+      </nav>
+
+      <div class="session">
+        <span v-if="authStore.isLoggedIn">
+          Hola, {{ authStore.user.name }} | DNI {{ authStore.user.dni }}
+        </span>
+        <router-link v-if="!authStore.isLoggedIn" class="button small" to="/login">
+          Login
+        </router-link>
+        <button v-else class="button small ghost" type="button" @click="cerrarSesion">
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <router-view />
+    </main>
   </div>
 </template>
-
-<style scoped></style>
-
