@@ -11,7 +11,7 @@ function cerrarSesion() {
 <template>
   <div class="app-shell">
     <header class="topbar">
-      <router-link class="brand" to="/">Cine Grupo 6</router-link>
+      <router-link class="brand" to="/">Cine ORT</router-link>
 
       <nav>
         <router-link to="/">Home</router-link>

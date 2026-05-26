@@ -49,7 +49,7 @@ export const useCinemaStore = defineStore("cinema", {
         id: Date.now()
       });
       this.saveReservations();
-    },
+    }, 
     cancelReservation(id) {
       this.reservations = this.reservations.filter(
         (reservation) => reservation.id !== id

@@ -34,9 +34,9 @@ function login() {
       <p class="eyebrow">Acceso</p>
       <h1>Iniciar sesion</h1>
       <label for="name">Nombre</label>
-      <input id="name" v-model="name" type="text" placeholder="Ej: Sofia" />
+      <input id="name" v-model="name" type="text" placeholder="Ej: Juan" />
       <label for="dni">DNI</label>
-      <input id="dni" v-model="dni" type="text" inputmode="numeric" placeholder="Ej: 40123456" />
+      <input id="dni" v-model="dni" type="text" inputmode="numeric" placeholder="Ej: 42123456" />
       <p v-if="error" class="message error">{{ error }}</p>
       <button class="button" type="submit">Entrar</button>
     </form>
