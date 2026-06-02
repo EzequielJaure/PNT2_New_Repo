@@ -9,6 +9,9 @@ const authStore = useAuthStore();
 const cinemaStore = useCinemaStore();
 
 const peliculaSeleccionada = ref(cinemaStore.movies[0].id);
+const funcionSeleccionada = ref(
+  cinemaStore.movies[0].times?.[0] || cinemaStore.movies[0].time
+);
 const asientosSeleccionados = ref([]);
 const mensaje = ref("");
 const busqueda = ref("");
@@ -18,7 +21,10 @@ const peliculaActual = computed(() =>
 );
 
 const asientosOcupados = computed(() =>
-  cinemaStore.reservedSeatsByMovie(peliculaSeleccionada.value)
+  cinemaStore.reservedSeatsByMovie(
+    peliculaSeleccionada.value,
+    funcionSeleccionada.value
+  )
 );
 
 const peliculasDeLaSemana = computed(() => cinemaStore.featuredMovies);
@@ -27,12 +33,20 @@ const peliculasFiltradas = computed(() => cinemaStore.buscarPeliculas(busqueda.v
 
 function cambiarPelicula(movieId) {
   peliculaSeleccionada.value = movieId;
+  funcionSeleccionada.value =
+    peliculaActual.value.times?.[0] || peliculaActual.value.time;
   asientosSeleccionados.value = [];
   mensaje.value = "";
   // scroll al panel de reserva
   setTimeout(() => {
     document.querySelector(".booking-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, 50);
+}
+
+function cambiarFuncion(time) {
+  funcionSeleccionada.value = time;
+  asientosSeleccionados.value = [];
+  mensaje.value = "";
 }
 
 function alternarAsiento(seat) {
@@ -66,7 +80,7 @@ function reservar() {
   cinemaStore.addReservation({
     movieId: peliculaActual.value.id,
     movieTitle: peliculaActual.value.title,
-    time: peliculaActual.value.time,
+    time: funcionSeleccionada.value,
     seats: asientosSeleccionados.value,
     userName: authStore.user.name,
     userDni: authStore.user.dni
@@ -133,7 +147,19 @@ function reservar() {
     <div class="booking-panel">
       <div class="booking-info">
         <p class="eyebrow">Funcion seleccionada</p>
-        <h2>{{ peliculaActual.title }} - {{ peliculaActual.time }}</h2>
+        <h2>{{ peliculaActual.title }} - {{ funcionSeleccionada }}</h2>
+        <div class="function-selector" aria-label="Horarios disponibles">
+          <button
+            v-for="time in peliculaActual.times"
+            :key="time"
+            class="function-option"
+            :class="{ active: funcionSeleccionada === time }"
+            type="button"
+            @click="cambiarFuncion(time)"
+          >
+            {{ time }}
+          </button>
+        </div>
         <p>
           Asientos elegidos:
           <strong>

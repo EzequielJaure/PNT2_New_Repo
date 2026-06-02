@@ -405,6 +405,31 @@ main {
   line-height: 1.5;
 }
 
+.function-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+
+.function-option {
+  min-width: 78px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #b7c3c6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e2528;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.function-option.active {
+  border-color: #c94848;
+  background: #c94848;
+  color: #ffffff;
+}
+
 .screen {
   padding: 12px;
   border-radius: 6px;

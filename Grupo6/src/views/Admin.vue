@@ -9,9 +9,9 @@ const totalAsientos = computed(() => cinemaStore.totalAsientosVendidos);
 const recaudacion = computed(() => cinemaStore.recaudacionTotal);
 const totalPeliculas = computed(() => cinemaStore.movies.length);
 
-// Ocupacion global promedio: asientos vendidos / (peliculas * asientos por funcion)
+// Ocupacion global promedio: asientos vendidos / (funciones * asientos por funcion)
 const ocupacionGlobal = computed(() => {
-  const total = cinemaStore.totalAsientosPorFuncion * cinemaStore.movies.length;
+  const total = cinemaStore.totalAsientosPorFuncion * cinemaStore.totalFunciones;
   if (total === 0) return 0;
   return Math.round((totalAsientos.value / total) * 100);
 });
@@ -128,23 +128,25 @@ function formatearPlata(monto) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="movie in cinemaStore.movies" :key="movie.id">
-            <td>{{ movie.title }}</td>
-            <td>{{ movie.time }}</td>
-            <td>
-              <div class="mini-bar-wrapper">
-                <div
-                  class="mini-bar"
-                  :style="{ width: `${cinemaStore.ocupacionPorPelicula(movie.id)}%` }"
-                ></div>
-              </div>
-              {{ cinemaStore.ocupacionPorPelicula(movie.id) }}%
-            </td>
-            <td>
-              {{ cinemaStore.reservedSeatsByMovie(movie.id).length }} /
-              {{ cinemaStore.totalAsientosPorFuncion }}
-            </td>
-          </tr>
+          <template v-for="movie in cinemaStore.movies" :key="movie.id">
+            <tr v-for="time in movie.times" :key="`${movie.id}-${time}`">
+              <td>{{ movie.title }}</td>
+              <td>{{ time }}</td>
+              <td>
+                <div class="mini-bar-wrapper">
+                  <div
+                    class="mini-bar"
+                    :style="{ width: `${cinemaStore.ocupacionPorPelicula(movie.id, time)}%` }"
+                  ></div>
+                </div>
+                {{ cinemaStore.ocupacionPorPelicula(movie.id, time) }}%
+              </td>
+              <td>
+                {{ cinemaStore.reservedSeatsByMovie(movie.id, time).length }} /
+                {{ cinemaStore.totalAsientosPorFuncion }}
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>

@@ -22,6 +22,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "El padrino",
         genre: "Drama",
         time: "18:30",
+        times: ["16:00", "18:30", "21:00"],
         duration: 175,
         year: 1972,
         rating: 4.8,
@@ -34,6 +35,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "El rey leon",
         genre: "Aventura",
         time: "20:00",
+        times: ["15:30", "18:00", "20:00"],
         duration: 88,
         year: 1994,
         rating: 4.6,
@@ -46,6 +48,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Hombres de negro",
         genre: "Ciencia ficcion",
         time: "22:15",
+        times: ["17:45", "20:15", "22:15"],
         duration: 98,
         year: 1997,
         rating: 4.1,
@@ -58,6 +61,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Interestelar",
         genre: "Ciencia ficcion",
         time: "21:30",
+        times: ["16:30", "19:00", "21:30"],
         duration: 169,
         year: 2014,
         rating: 4.7,
@@ -70,6 +74,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "El senor de los anillos",
         genre: "Fantasia",
         time: "19:00",
+        times: ["14:30", "18:00", "21:15"],
         duration: 178,
         year: 2001,
         rating: 4.9,
@@ -82,6 +87,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Pulp fiction",
         genre: "Drama",
         time: "23:00",
+        times: ["18:15", "21:00", "23:00"],
         duration: 154,
         year: 1994,
         rating: 4.5,
@@ -94,6 +100,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Matrix",
         genre: "Ciencia ficcion",
         time: "22:00",
+        times: ["17:00", "19:30", "22:00"],
         duration: 136,
         year: 1999,
         rating: 4.6,
@@ -106,6 +113,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Volver al futuro",
         genre: "Aventura",
         time: "18:00",
+        times: ["16:00", "18:00", "20:30"],
         duration: 116,
         year: 1985,
         rating: 4.5,
@@ -118,6 +126,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Toy story",
         genre: "Animacion",
         time: "16:30",
+        times: ["14:00", "16:30", "19:00"],
         duration: 81,
         year: 1995,
         rating: 4.4,
@@ -130,6 +139,7 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Forrest gump",
         genre: "Drama",
         time: "20:30",
+        times: ["17:30", "20:30", "22:45"],
         duration: 142,
         year: 1994,
         rating: 4.6,
@@ -143,6 +153,8 @@ export const useCinemaStore = defineStore("cinema", {
   getters: {
     featuredMovies: (state) => state.movies.filter((movie) => movie.featured),
     totalAsientosPorFuncion: (state) => state.seats.length,
+    totalFunciones: (state) =>
+      state.movies.reduce((acc, movie) => acc + (movie.times?.length || 1), 0),
     totalAsientosVendidos: (state) =>
       state.reservations.reduce((acc, r) => acc + r.seats.length, 0),
     recaudacionTotal(state) {
@@ -166,9 +178,13 @@ export const useCinemaStore = defineStore("cinema", {
     }
   },
   actions: {
-    reservedSeatsByMovie(movieId) {
+    reservedSeatsByMovie(movieId, time = null) {
       return this.reservations
-        .filter((reservation) => reservation.movieId === movieId)
+        .filter(
+          (reservation) =>
+            reservation.movieId === movieId &&
+            (!time || reservation.time === time)
+        )
         .flatMap((reservation) => reservation.seats);
     },
     addReservation(reservation) {
@@ -188,8 +204,8 @@ export const useCinemaStore = defineStore("cinema", {
     saveReservations() {
       localStorage.setItem("cine-reservations", JSON.stringify(this.reservations));
     },
-    ocupacionPorPelicula(movieId) {
-      const ocupados = this.reservedSeatsByMovie(movieId).length;
+    ocupacionPorPelicula(movieId, time = null) {
+      const ocupados = this.reservedSeatsByMovie(movieId, time).length;
       return Math.round((ocupados / this.totalAsientosPorFuncion) * 100);
     },
     buscarPeliculas(query) {

@@ -40,7 +40,7 @@ defineProps({
       <p v-if="variant === 'normal'" class="pelicula-desc">{{ pelicula.description }}</p>
 
       <p class="pelicula-meta">
-        {{ pelicula.genre }} | {{ pelicula.time }}
+        {{ pelicula.genre }} | {{ (pelicula.times || [pelicula.time]).join(", ") }}
         <span v-if="pelicula.duration"> | {{ pelicula.duration }} min</span>
       </p>
 
