@@ -7,6 +7,7 @@ const router = useRouter();
 const authStore = useAuthStore();
 const name = ref(authStore.user?.name || "");
 const dni = ref(authStore.user?.dni || "");
+const isAdmin = ref(authStore.user?.isAdmin || false);
 const error = ref("");
 
 function login() {
@@ -22,9 +23,12 @@ function login() {
 
   authStore.login({
     name: name.value,
-    dni: dni.value
+    dni: dni.value,
+    isAdmin: isAdmin.value
   });
-  router.push("/peliculas");
+
+  // Si es admin lo mandamos directo al panel, si no a peliculas
+  router.push(isAdmin.value ? "/admin" : "/peliculas");
 }
 </script>
 
@@ -37,6 +41,12 @@ function login() {
       <input id="name" v-model="name" type="text" placeholder="Ej: Juan" />
       <label for="dni">DNI</label>
       <input id="dni" v-model="dni" type="text" inputmode="numeric" placeholder="Ej: 42123456" />
+
+      <label class="checkbox-row">
+        <input v-model="isAdmin" type="checkbox" />
+        <span>Soy administrador</span>
+      </label>
+
       <p v-if="error" class="message error">{{ error }}</p>
       <button class="button" type="submit">Entrar</button>
     </form>

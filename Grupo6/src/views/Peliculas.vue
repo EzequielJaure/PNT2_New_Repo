@@ -2,6 +2,8 @@
 import { computed, ref } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { useCinemaStore } from "../stores/cinema";
+import PeliculaCard from "../components/PeliculaCard.vue";
+import Buscador from "../components/Buscador.vue";
 
 const authStore = useAuthStore();
 const cinemaStore = useCinemaStore();
@@ -9,6 +11,7 @@ const cinemaStore = useCinemaStore();
 const peliculaSeleccionada = ref(cinemaStore.movies[0].id);
 const asientosSeleccionados = ref([]);
 const mensaje = ref("");
+const busqueda = ref("");
 
 const peliculaActual = computed(() =>
   cinemaStore.movies.find((movie) => movie.id === peliculaSeleccionada.value)
@@ -18,10 +21,18 @@ const asientosOcupados = computed(() =>
   cinemaStore.reservedSeatsByMovie(peliculaSeleccionada.value)
 );
 
+const peliculasDeLaSemana = computed(() => cinemaStore.featuredMovies);
+
+const peliculasFiltradas = computed(() => cinemaStore.buscarPeliculas(busqueda.value));
+
 function cambiarPelicula(movieId) {
   peliculaSeleccionada.value = movieId;
   asientosSeleccionados.value = [];
   mensaje.value = "";
+  // scroll al panel de reserva
+  setTimeout(() => {
+    document.querySelector(".booking-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 50);
 }
 
 function alternarAsiento(seat) {
@@ -68,36 +79,66 @@ function reservar() {
 
 <template>
   <section class="page">
-    <div class="section-heading">
-      <p class="eyebrow">Cartelera</p>
-      <h1>Peliculas en cartelera</h1>
+    <!-- Peliculas de la semana -->
+    <div v-if="peliculasDeLaSemana.length" class="section-heading">
+      <p class="eyebrow">Destacadas</p>
+      <h1>Peliculas de la semana</h1>
     </div>
 
-    <div class="movies-grid">
-      <article
-        v-for="movie in cinemaStore.movies"
-        :key="movie.id"
-        class="movie-card"
-        :class="{ active: peliculaSeleccionada === movie.id }"
+    <div v-if="peliculasDeLaSemana.length" class="movies-grid">
+      <PeliculaCard
+        v-for="movie in peliculasDeLaSemana"
+        :key="`feat-${movie.id}`"
+        :pelicula="movie"
+        :active="peliculaSeleccionada === movie.id"
       >
-        <div>
-          <h2>{{ movie.title }}</h2>
-          <p>{{ movie.description }}</p>
-          <p class="movie-meta">{{ movie.genre }} | {{ movie.time }}</p>
-        </div>
-        <button class="button" type="button" @click="cambiarPelicula(movie.id)">
-          Elegir funcion
-        </button>
-      </article>
+        <template #actions>
+          <button class="button" type="button" @click="cambiarPelicula(movie.id)">
+            Elegir funcion
+          </button>
+        </template>
+      </PeliculaCard>
     </div>
 
+    <!-- Cartelera + buscador -->
+    <div class="section-heading cartelera-heading">
+      <div>
+        <p class="eyebrow">Cartelera</p>
+        <h1>Todas las peliculas</h1>
+      </div>
+      <Buscador v-model="busqueda" placeholder="Buscar por titulo o genero..." />
+    </div>
+
+    <div v-if="peliculasFiltradas.length === 0" class="empty-state">
+      <h2>No encontramos resultados para "{{ busqueda }}"</h2>
+      <p>Probá con otro titulo o genero.</p>
+    </div>
+
+    <div v-else class="movies-grid">
+      <PeliculaCard
+        v-for="movie in peliculasFiltradas"
+        :key="movie.id"
+        :pelicula="movie"
+        :active="peliculaSeleccionada === movie.id"
+      >
+        <template #actions>
+          <button class="button" type="button" @click="cambiarPelicula(movie.id)">
+            Elegir funcion
+          </button>
+        </template>
+      </PeliculaCard>
+    </div>
+
+    <!-- Panel de reserva -->
     <div class="booking-panel">
       <div class="booking-info">
         <p class="eyebrow">Funcion seleccionada</p>
         <h2>{{ peliculaActual.title }} - {{ peliculaActual.time }}</h2>
         <p>
           Asientos elegidos:
-          <strong>{{ asientosSeleccionados.length ? asientosSeleccionados.join(", ") : "ninguno" }}</strong>
+          <strong>
+            {{ asientosSeleccionados.length ? asientosSeleccionados.join(", ") : "ninguno" }}
+          </strong>
         </p>
       </div>
 

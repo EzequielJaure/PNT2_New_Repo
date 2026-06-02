@@ -19,6 +19,10 @@ const reservasDelUsuario = computed(() => {
     return reservation.userName === authStore.user.name;
   });
 });
+
+function getPoster(movieId) {
+  return cinemaStore.movies.find((m) => m.id === movieId)?.poster;
+}
 </script>
 
 <template>
@@ -44,7 +48,13 @@ const reservasDelUsuario = computed(() => {
         :key="reservation.id"
         class="reservation-card"
       >
-        <div>
+        <img
+          v-if="getPoster(reservation.movieId)"
+          :src="getPoster(reservation.movieId)"
+          :alt="reservation.movieTitle"
+          class="reservation-poster"
+        />
+        <div class="reservation-body">
           <h2>{{ reservation.movieTitle }}</h2>
           <p>Funcion: {{ reservation.time }}</p>
           <p>Asientos: {{ reservation.seats.join(", ") }}</p>

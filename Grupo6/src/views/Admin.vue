@@ -1,0 +1,180 @@
+<script setup>
+import { computed } from "vue";
+import { useCinemaStore } from "../stores/cinema";
+
+const cinemaStore = useCinemaStore();
+
+const totalReservas = computed(() => cinemaStore.reservations.length);
+const totalAsientos = computed(() => cinemaStore.totalAsientosVendidos);
+const recaudacion = computed(() => cinemaStore.recaudacionTotal);
+const totalPeliculas = computed(() => cinemaStore.movies.length);
+
+// Ocupacion global promedio: asientos vendidos / (peliculas * asientos por funcion)
+const ocupacionGlobal = computed(() => {
+  const total = cinemaStore.totalAsientosPorFuncion * cinemaStore.movies.length;
+  if (total === 0) return 0;
+  return Math.round((totalAsientos.value / total) * 100);
+});
+
+// Ranking de peliculas ordenado por asientos vendidos
+const ranking = computed(() => {
+  const conReservas = cinemaStore.reservasPorPelicula;
+  // Le agregamos las pelis sin reservas
+  const conReservasIds = new Set(conReservas.map((r) => r.movieId));
+  const sinReservas = cinemaStore.movies
+    .filter((m) => !conReservasIds.has(m.id))
+    .map((m) => ({ movieId: m.id, title: m.title, reservas: 0, asientos: 0 }));
+
+  return [...conReservas, ...sinReservas].sort((a, b) => b.asientos - a.asientos);
+});
+
+const maxAsientosRanking = computed(() => {
+  const max = Math.max(...ranking.value.map((r) => r.asientos), 1);
+  return max;
+});
+
+const ultimasReservas = computed(() =>
+  [...cinemaStore.reservations]
+    .sort((a, b) => b.id - a.id)
+    .slice(0, 5)
+);
+
+function formatearFecha(timestamp) {
+  return new Date(timestamp).toLocaleString("es-AR");
+}
+
+function formatearPlata(monto) {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0
+  }).format(monto);
+}
+</script>
+
+<template>
+  <section class="page admin-page">
+    <div class="section-heading">
+      <p class="eyebrow">Panel administrativo</p>
+      <h1>Metricas del cine</h1>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis-grid">
+      <div class="kpi-card">
+        <p class="kpi-label">Reservas totales</p>
+        <p class="kpi-value">{{ totalReservas }}</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Asientos vendidos</p>
+        <p class="kpi-value">{{ totalAsientos }}</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Recaudacion</p>
+        <p class="kpi-value">{{ formatearPlata(recaudacion) }}</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Ocupacion global</p>
+        <p class="kpi-value">{{ ocupacionGlobal }}%</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Peliculas en cartelera</p>
+        <p class="kpi-value">{{ totalPeliculas }}</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Precio por asiento</p>
+        <p class="kpi-value">{{ formatearPlata(cinemaStore.precioAsiento) }}</p>
+      </div>
+    </div>
+
+    <!-- Ranking de peliculas (grafico de barras) -->
+    <div class="admin-panel">
+      <h2>Ranking de peliculas por asientos vendidos</h2>
+
+      <div v-if="ranking.every((r) => r.asientos === 0)" class="empty-state inline">
+        <p>Todavia no hay reservas para mostrar.</p>
+      </div>
+
+      <div v-else class="ranking-grafico">
+        <div
+          v-for="item in ranking"
+          :key="item.movieId"
+          class="ranking-row"
+        >
+          <div class="ranking-label">{{ item.title }}</div>
+          <div class="ranking-bar-wrapper">
+            <div
+              class="ranking-bar"
+              :style="{ width: `${(item.asientos / maxAsientosRanking) * 100}%` }"
+            ></div>
+          </div>
+          <div class="ranking-value">
+            {{ item.asientos }} <small>({{ item.reservas }} reservas)</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ocupacion por pelicula -->
+    <div class="admin-panel">
+      <h2>Ocupacion por funcion</h2>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Pelicula</th>
+            <th>Funcion</th>
+            <th>Ocupacion</th>
+            <th>Asientos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="movie in cinemaStore.movies" :key="movie.id">
+            <td>{{ movie.title }}</td>
+            <td>{{ movie.time }}</td>
+            <td>
+              <div class="mini-bar-wrapper">
+                <div
+                  class="mini-bar"
+                  :style="{ width: `${cinemaStore.ocupacionPorPelicula(movie.id)}%` }"
+                ></div>
+              </div>
+              {{ cinemaStore.ocupacionPorPelicula(movie.id) }}%
+            </td>
+            <td>
+              {{ cinemaStore.reservedSeatsByMovie(movie.id).length }} /
+              {{ cinemaStore.totalAsientosPorFuncion }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Ultimas reservas -->
+    <div class="admin-panel">
+      <h2>Ultimas reservas</h2>
+      <div v-if="ultimasReservas.length === 0" class="empty-state inline">
+        <p>Todavia no hay reservas registradas.</p>
+      </div>
+      <table v-else class="admin-table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>DNI</th>
+            <th>Pelicula</th>
+            <th>Asientos</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="reserva in ultimasReservas" :key="reserva.id">
+            <td>{{ reserva.userName }}</td>
+            <td>{{ reserva.userDni }}</td>
+            <td>{{ reserva.movieTitle }} ({{ reserva.time }})</td>
+            <td>{{ reserva.seats.join(", ") }}</td>
+            <td>{{ formatearFecha(reserva.id) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</template>

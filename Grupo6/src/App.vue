@@ -17,11 +17,14 @@ function cerrarSesion() {
         <router-link to="/">Home</router-link>
         <router-link to="/peliculas">Peliculas</router-link>
         <router-link to="/reservas">Reservas</router-link>
+        <router-link v-if="authStore.isAdmin" to="/admin">Admin</router-link>
       </nav>
 
       <div class="session">
         <span v-if="authStore.isLoggedIn">
-          Hola, {{ authStore.user.name }} | DNI {{ authStore.user.dni }}
+          Hola, {{ authStore.user.name }}
+          <span v-if="authStore.isAdmin" class="admin-badge">ADMIN</span>
+          | DNI {{ authStore.user.dni }}
         </span>
         <router-link v-if="!authStore.isLoggedIn" class="button small" to="/login">
           Login

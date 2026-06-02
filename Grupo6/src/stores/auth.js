@@ -7,13 +7,15 @@ export const useAuthStore = defineStore("auth", {
     user: storedUser
   }),
   getters: {
-    isLoggedIn: (state) => Boolean(state.user)
+    isLoggedIn: (state) => Boolean(state.user),
+    isAdmin: (state) => Boolean(state.user?.isAdmin)
   },
   actions: {
-    login({ name, dni }) {
+    login({ name, dni, isAdmin = false }) {
       this.user = {
         name: name.trim(),
-        dni: dni.trim()
+        dni: dni.trim(),
+        isAdmin: Boolean(isAdmin)
       };
       localStorage.setItem("cine-user", JSON.stringify(this.user));
     },

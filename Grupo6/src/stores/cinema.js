@@ -9,15 +9,24 @@ const storedReservations = JSON.parse(
   localStorage.getItem("cine-reservations") || "[]"
 );
 
+// Precio fijo por asiento, lo usamos en metricas del admin
+const PRECIO_ASIENTO = 3500;
+
 export const useCinemaStore = defineStore("cinema", {
   state: () => ({
     seats,
+    precioAsiento: PRECIO_ASIENTO,
     movies: [
       {
         id: "padrino",
         title: "El padrino",
         genre: "Drama",
         time: "18:30",
+        duration: 175,
+        year: 1972,
+        rating: 4.8,
+        featured: true,
+        poster: "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
         description: "Una historia de familia, poder y decisiones dificiles."
       },
       {
@@ -25,6 +34,11 @@ export const useCinemaStore = defineStore("cinema", {
         title: "El rey leon",
         genre: "Aventura",
         time: "20:00",
+        duration: 88,
+        year: 1994,
+        rating: 4.6,
+        featured: true,
+        poster: "https://image.tmdb.org/t/p/w500/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg",
         description: "Un clasico familiar para disfrutar en pantalla grande."
       },
       {
@@ -32,11 +46,125 @@ export const useCinemaStore = defineStore("cinema", {
         title: "Hombres de negro",
         genre: "Ciencia ficcion",
         time: "22:15",
+        duration: 98,
+        year: 1997,
+        rating: 4.1,
+        featured: false,
+        poster: "https://image.tmdb.org/t/p/w500/uLOmOF5IzWoyrgIF5MfUnh5pa1X.jpg",
         description: "Agentes secretos, aliens y humor en una funcion nocturna."
+      },
+      {
+        id: "interestelar",
+        title: "Interestelar",
+        genre: "Ciencia ficcion",
+        time: "21:30",
+        duration: 169,
+        year: 2014,
+        rating: 4.7,
+        featured: true,
+        poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+        description: "Un viaje a traves del espacio y el tiempo en busca de un nuevo hogar."
+      },
+      {
+        id: "senor-anillos",
+        title: "El senor de los anillos",
+        genre: "Fantasia",
+        time: "19:00",
+        duration: 178,
+        year: 2001,
+        rating: 4.9,
+        featured: true,
+        poster: "https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+        description: "La comunidad emprende un viaje epico para destruir el anillo."
+      },
+      {
+        id: "pulp-fiction",
+        title: "Pulp fiction",
+        genre: "Drama",
+        time: "23:00",
+        duration: 154,
+        year: 1994,
+        rating: 4.5,
+        featured: false,
+        poster: "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
+        description: "Historias entrelazadas en el bajo mundo de Los Angeles."
+      },
+      {
+        id: "matrix",
+        title: "Matrix",
+        genre: "Ciencia ficcion",
+        time: "22:00",
+        duration: 136,
+        year: 1999,
+        rating: 4.6,
+        featured: true,
+        poster: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+        description: "La realidad no es lo que parece. Pildora roja o azul?"
+      },
+      {
+        id: "volver-futuro",
+        title: "Volver al futuro",
+        genre: "Aventura",
+        time: "18:00",
+        duration: 116,
+        year: 1985,
+        rating: 4.5,
+        featured: false,
+        poster: "https://image.tmdb.org/t/p/w500/fNOH9f1aA7XRTzl1sAOx9iF553Q.jpg",
+        description: "Un adolescente viaja en el tiempo en un DeLorean modificado."
+      },
+      {
+        id: "toy-story",
+        title: "Toy story",
+        genre: "Animacion",
+        time: "16:30",
+        duration: 81,
+        year: 1995,
+        rating: 4.4,
+        featured: false,
+        poster: "https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+        description: "Los juguetes cobran vida cuando no hay nadie mirando."
+      },
+      {
+        id: "forrest-gump",
+        title: "Forrest gump",
+        genre: "Drama",
+        time: "20:30",
+        duration: 142,
+        year: 1994,
+        rating: 4.6,
+        featured: false,
+        poster: "https://image.tmdb.org/t/p/w500/h5J4W4veyxMXDMjeNxZI46TsHOb.jpg",
+        description: "Una vida extraordinaria contada con humor y emocion."
       }
     ],
     reservations: storedReservations
   }),
+  getters: {
+    featuredMovies: (state) => state.movies.filter((movie) => movie.featured),
+    totalAsientosPorFuncion: (state) => state.seats.length,
+    totalAsientosVendidos: (state) =>
+      state.reservations.reduce((acc, r) => acc + r.seats.length, 0),
+    recaudacionTotal(state) {
+      return this.totalAsientosVendidos * state.precioAsiento;
+    },
+    reservasPorPelicula: (state) => {
+      const conteo = {};
+      state.reservations.forEach((r) => {
+        if (!conteo[r.movieId]) {
+          conteo[r.movieId] = { movieId: r.movieId, title: r.movieTitle, reservas: 0, asientos: 0 };
+        }
+        conteo[r.movieId].reservas += 1;
+        conteo[r.movieId].asientos += r.seats.length;
+      });
+      return Object.values(conteo);
+    },
+    peliculaMasReservada() {
+      const ranking = this.reservasPorPelicula;
+      if (ranking.length === 0) return null;
+      return ranking.reduce((max, item) => (item.asientos > max.asientos ? item : max));
+    }
+  },
   actions: {
     reservedSeatsByMovie(movieId) {
       return this.reservations
@@ -46,10 +174,11 @@ export const useCinemaStore = defineStore("cinema", {
     addReservation(reservation) {
       this.reservations.push({
         ...reservation,
-        id: Date.now()
+        id: Date.now(),
+        createdAt: new Date().toISOString()
       });
       this.saveReservations();
-    }, 
+    },
     cancelReservation(id) {
       this.reservations = this.reservations.filter(
         (reservation) => reservation.id !== id
@@ -58,6 +187,19 @@ export const useCinemaStore = defineStore("cinema", {
     },
     saveReservations() {
       localStorage.setItem("cine-reservations", JSON.stringify(this.reservations));
+    },
+    ocupacionPorPelicula(movieId) {
+      const ocupados = this.reservedSeatsByMovie(movieId).length;
+      return Math.round((ocupados / this.totalAsientosPorFuncion) * 100);
+    },
+    buscarPeliculas(query) {
+      const q = (query || "").trim().toLowerCase();
+      if (!q) return this.movies;
+      return this.movies.filter(
+        (movie) =>
+          movie.title.toLowerCase().includes(q) ||
+          movie.genre.toLowerCase().includes(q)
+      );
     }
   }
 });

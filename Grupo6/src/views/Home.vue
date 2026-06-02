@@ -1,3 +1,12 @@
+<script setup>
+import { computed } from "vue";
+import { useCinemaStore } from "../stores/cinema";
+import PeliculaCard from "../components/PeliculaCard.vue";
+
+const cinemaStore = useCinemaStore();
+const peliculasDeLaSemana = computed(() => cinemaStore.featuredMovies);
+</script>
+
 <template>
   <section class="hero">
     <div>
@@ -7,6 +16,26 @@
         Elegi una pelicula, selecciona tus asientos y guarda la reserva con tu usuario.
       </p>
       <router-link class="button" to="/peliculas">Ver peliculas</router-link>
+    </div>
+  </section>
+
+  <section class="home-featured">
+    <div class="section-heading">
+      <p class="eyebrow">Destacadas</p>
+      <h2>Peliculas de la semana</h2>
+    </div>
+
+    <div class="movies-grid">
+      <PeliculaCard
+        v-for="movie in peliculasDeLaSemana"
+        :key="movie.id"
+        :pelicula="movie"
+        variant="compact"
+      >
+        <template #actions>
+          <router-link class="button" :to="`/peliculas`">Reservar</router-link>
+        </template>
+      </PeliculaCard>
     </div>
   </section>
 </template>
