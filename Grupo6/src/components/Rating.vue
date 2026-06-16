@@ -1,4 +1,5 @@
 <script setup>
+// Componente visual de calificacion: convierte un numero en estrellas.
 import { computed } from "vue";
 
 const props = defineProps({
@@ -20,6 +21,7 @@ const props = defineProps({
   }
 });
 
+// Convierte el valor numerico del rating en estrellas completas, medias o vacias.
 const estrellas = computed(() => {
   const result = [];
   for (let i = 1; i <= props.max; i++) {

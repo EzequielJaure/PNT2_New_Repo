@@ -1,4 +1,5 @@
 <script setup>
+// Vista de reservas: lista y permite cancelar las entradas del usuario logueado.
 import { computed } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { useCinemaStore } from "../stores/cinema";
@@ -6,6 +7,7 @@ import { useCinemaStore } from "../stores/cinema";
 const authStore = useAuthStore();
 const cinemaStore = useCinemaStore();
 
+// Filtra las reservas para mostrar solo las que pertenecen al usuario logueado.
 const reservasDelUsuario = computed(() => {
   if (!authStore.isLoggedIn) {
     return [];
@@ -20,6 +22,7 @@ const reservasDelUsuario = computed(() => {
   });
 });
 
+// Busca el poster de una pelicula para mostrarlo dentro de la tarjeta de reserva.
 function getPoster(movieId) {
   return cinemaStore.movies.find((m) => m.id === movieId)?.poster;
 }

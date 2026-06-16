@@ -1,12 +1,20 @@
 <script setup>
+// Vista administrativa: resume metricas, ocupacion y ultimas reservas del cine.
 import { computed } from "vue";
 import { useCinemaStore } from "../stores/cinema";
 
 const cinemaStore = useCinemaStore();
 
+// Cuenta la cantidad total de reservas registradas.
 const totalReservas = computed(() => cinemaStore.reservations.length);
+
+// Calcula la cantidad total de asientos vendidos entre todas las reservas.
 const totalAsientos = computed(() => cinemaStore.totalAsientosVendidos);
+
+// Calcula el dinero recaudado usando el precio por asiento del store.
 const recaudacion = computed(() => cinemaStore.recaudacionTotal);
+
+// Cuenta cuantas peliculas hay cargadas en cartelera.
 const totalPeliculas = computed(() => cinemaStore.movies.length);
 
 // Ocupacion global promedio: asientos vendidos / (funciones * asientos por funcion)
@@ -28,21 +36,25 @@ const ranking = computed(() => {
   return [...conReservas, ...sinReservas].sort((a, b) => b.asientos - a.asientos);
 });
 
+// Obtiene el valor mas alto del ranking para calcular el ancho de las barras.
 const maxAsientosRanking = computed(() => {
   const max = Math.max(...ranking.value.map((r) => r.asientos), 1);
   return max;
 });
 
+// Toma las ultimas cinco reservas para mostrarlas en la tabla del panel.
 const ultimasReservas = computed(() =>
   [...cinemaStore.reservations]
     .sort((a, b) => b.id - a.id)
     .slice(0, 5)
 );
 
+// Convierte una fecha o timestamp al formato local de Argentina.
 function formatearFecha(timestamp) {
   return new Date(timestamp).toLocaleString("es-AR");
 }
 
+// Convierte un monto numerico a formato de pesos argentinos.
 function formatearPlata(monto) {
   return new Intl.NumberFormat("es-AR", {
     style: "currency",

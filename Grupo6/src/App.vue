@@ -1,8 +1,10 @@
 <script setup>
+// Componente raiz: arma el layout general, navegacion y estado de sesion.
 import { useAuthStore } from "./stores/auth";
 
 const authStore = useAuthStore();
 
+// Cierra la sesion actual y limpia los datos del usuario desde el store.
 function cerrarSesion() {
   authStore.logout();
 }

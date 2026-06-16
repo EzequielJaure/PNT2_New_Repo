@@ -1,4 +1,5 @@
 <script setup>
+// Buscador controlado con v-model para filtrar listados desde una vista padre.
 defineProps({
   modelValue: {
     type: String,

@@ -1,3 +1,5 @@
+/* Estilos globales del proyecto: layout, componentes reutilizables y vistas principales. */
+
 * {
   box-sizing: border-box;
 }
@@ -180,6 +182,13 @@ main {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.step-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  align-items: start;
+  gap: 18px;
 }
 
 /* ----- Pelicula card (componente reutilizable) ----- */
@@ -756,6 +765,10 @@ main {
   }
 
   .movies-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .step-layout {
     grid-template-columns: 1fr;
   }
 

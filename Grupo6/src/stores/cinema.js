@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 
+// Datos base de sala: filas y butacas disponibles para cada funcion.
 const rows = ["A", "B", "C", "D"];
 const seats = rows.flatMap((row) =>
   Array.from({ length: 6 }, (_, index) => `${row}${index + 1}`)
@@ -12,6 +13,7 @@ const storedReservations = JSON.parse(
 // Precio fijo por asiento, lo usamos en metricas del admin
 const PRECIO_ASIENTO = 3500;
 
+// Store principal del cine: peliculas, reservas, metricas y operaciones de reserva.
 export const useCinemaStore = defineStore("cinema", {
   state: () => ({
     seats,
@@ -151,15 +153,26 @@ export const useCinemaStore = defineStore("cinema", {
     reservations: storedReservations
   }),
   getters: {
+    // Devuelve las peliculas marcadas para aparecer como destacadas.
     featuredMovies: (state) => state.movies.filter((movie) => movie.featured),
+
+    // Indica cuantos asientos tiene una sala por funcion.
     totalAsientosPorFuncion: (state) => state.seats.length,
+
+    // Cuenta todas las funciones disponibles sumando los horarios de cada pelicula.
     totalFunciones: (state) =>
       state.movies.reduce((acc, movie) => acc + (movie.times?.length || 1), 0),
+
+    // Suma todos los asientos vendidos en todas las reservas.
     totalAsientosVendidos: (state) =>
       state.reservations.reduce((acc, r) => acc + r.seats.length, 0),
+
+    // Calcula la recaudacion total multiplicando asientos vendidos por precio.
     recaudacionTotal(state) {
       return this.totalAsientosVendidos * state.precioAsiento;
     },
+
+    // Agrupa reservas por pelicula para obtener cantidad de reservas y asientos vendidos.
     reservasPorPelicula: (state) => {
       const conteo = {};
       state.reservations.forEach((r) => {
@@ -171,6 +184,8 @@ export const useCinemaStore = defineStore("cinema", {
       });
       return Object.values(conteo);
     },
+
+    // Devuelve la pelicula con mas asientos reservados o null si no hay reservas.
     peliculaMasReservada() {
       const ranking = this.reservasPorPelicula;
       if (ranking.length === 0) return null;
@@ -178,6 +193,7 @@ export const useCinemaStore = defineStore("cinema", {
     }
   },
   actions: {
+    // Devuelve los asientos ocupados para una pelicula y, opcionalmente, una funcion.
     reservedSeatsByMovie(movieId, time = null) {
       return this.reservations
         .filter(
@@ -187,6 +203,8 @@ export const useCinemaStore = defineStore("cinema", {
         )
         .flatMap((reservation) => reservation.seats);
     },
+
+    // Agrega una reserva nueva, le asigna id/fecha y persiste los cambios.
     addReservation(reservation) {
       this.reservations.push({
         ...reservation,
@@ -195,19 +213,27 @@ export const useCinemaStore = defineStore("cinema", {
       });
       this.saveReservations();
     },
+
+    // Elimina una reserva por id y actualiza el almacenamiento local.
     cancelReservation(id) {
       this.reservations = this.reservations.filter(
         (reservation) => reservation.id !== id
       );
       this.saveReservations();
     },
+
+    // Guarda el listado completo de reservas en localStorage.
     saveReservations() {
       localStorage.setItem("cine-reservations", JSON.stringify(this.reservations));
     },
+
+    // Calcula el porcentaje de ocupacion para una pelicula y funcion.
     ocupacionPorPelicula(movieId, time = null) {
       const ocupados = this.reservedSeatsByMovie(movieId, time).length;
       return Math.round((ocupados / this.totalAsientosPorFuncion) * 100);
     },
+
+    // Busca peliculas por titulo o genero segun el texto ingresado.
     buscarPeliculas(query) {
       const q = (query || "").trim().toLowerCase();
       if (!q) return this.movies;

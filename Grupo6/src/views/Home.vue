@@ -1,9 +1,12 @@
 <script setup>
+// Vista inicial: presenta el cine y accesos rapidos a las peliculas destacadas.
 import { computed } from "vue";
 import { useCinemaStore } from "../stores/cinema";
 import PeliculaCard from "../components/PeliculaCard.vue";
 
 const cinemaStore = useCinemaStore();
+
+// Obtiene las peliculas destacadas que se muestran en la portada.
 const peliculasDeLaSemana = computed(() => cinemaStore.featuredMovies);
 </script>
 
@@ -33,7 +36,9 @@ const peliculasDeLaSemana = computed(() => cinemaStore.featuredMovies);
         variant="compact"
       >
         <template #actions>
-          <router-link class="button" :to="`/peliculas`">Reservar</router-link>
+          <router-link class="button" :to="`/peliculas/${movie.id}/funciones`">
+            Reservar
+          </router-link>
         </template>
       </PeliculaCard>
     </div>

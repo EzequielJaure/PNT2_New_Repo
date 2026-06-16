@@ -1,8 +1,10 @@
 <script setup>
+// Vista de login: guarda usuario/DNI en el store y vuelve al flujo pedido.
 import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 
+const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const name = ref(authStore.user?.name || "");
@@ -10,6 +12,7 @@ const dni = ref(authStore.user?.dni || "");
 const isAdmin = ref(authStore.user?.isAdmin || false);
 const error = ref("");
 
+// Valida los datos del formulario, inicia sesion y redirige al destino correcto.
 function login() {
   if (!name.value.trim()) {
     error.value = "Ingresa tu nombre.";
@@ -27,8 +30,8 @@ function login() {
     isAdmin: isAdmin.value
   });
 
-  // Si es admin lo mandamos directo al panel, si no a peliculas
-  router.push(isAdmin.value ? "/admin" : "/peliculas");
+  // Si venia de una pantalla protegida, vuelve ahi; si no, usa el destino segun rol.
+  router.push(route.query.redirect || (isAdmin.value ? "/admin" : "/peliculas"));
 }
 </script>
 

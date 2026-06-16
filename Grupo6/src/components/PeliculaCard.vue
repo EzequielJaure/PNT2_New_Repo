@@ -1,4 +1,5 @@
 <script setup>
+// Card reutilizable para mostrar datos de una pelicula y acciones por slot.
 import Rating from "./Rating.vue";
 
 defineProps({
