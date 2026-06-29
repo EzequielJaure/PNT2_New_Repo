@@ -1,18 +1,18 @@
 <script setup>
-// Vista de login: guarda usuario/DNI en el store y vuelve al flujo pedido.
 import { ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 
-const route = useRoute();
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
+
+// Campos del formulario
 const name = ref(authStore.user?.name || "");
 const dni = ref(authStore.user?.dni || "");
 const isAdmin = ref(authStore.user?.isAdmin || false);
 const error = ref("");
 
-// Valida los datos del formulario, inicia sesion y redirige al destino correcto.
 function login() {
   if (!name.value.trim()) {
     error.value = "Ingresa tu nombre.";
@@ -20,7 +20,7 @@ function login() {
   }
 
   if (!/^\d{7,8}$/.test(dni.value.trim())) {
-    error.value = "Ingresa un DNI valido de 7 u 8 numeros.";
+    error.value = "Ingresa un DNI válido de 7 u 8 números.";
     return;
   }
 
@@ -30,8 +30,18 @@ function login() {
     isAdmin: isAdmin.value
   });
 
-  // Si venia de una pantalla protegida, vuelve ahi; si no, usa el destino segun rol.
-  router.push(route.query.redirect || (isAdmin.value ? "/admin" : "/peliculas"));
+  //Si hay una reserva pendiente, vuelve a esta pantalla
+  const pendingRaw = sessionStorage.getItem("pendingReserva");
+  if (pendingRaw) {
+    const pending = JSON.parse(pendingRaw);
+    // No borramos el pending todavía — lo lee Asientos.vue al montar
+    router.push(`/peliculas/${pending.movieId}/funciones/${pending.time}/asientos`);
+    return;
+  }
+
+  const redirect = route.query.redirect;
+  const destination = redirect || (isAdmin.value ? "/admin" : "/peliculas");
+  router.push(destination);
 }
 </script>
 
@@ -39,9 +49,11 @@ function login() {
   <section class="login-page">
     <form class="login-card" @submit.prevent="login">
       <p class="eyebrow">Acceso</p>
-      <h1>Iniciar sesion</h1>
+      <h1>Iniciar sesión</h1>
+      
       <label for="name">Nombre</label>
       <input id="name" v-model="name" type="text" placeholder="Ej: Juan" />
+      
       <label for="dni">DNI</label>
       <input id="dni" v-model="dni" type="text" inputmode="numeric" placeholder="Ej: 42123456" />
 
@@ -51,6 +63,7 @@ function login() {
       </label>
 
       <p v-if="error" class="message error">{{ error }}</p>
+      
       <button class="button" type="submit">Entrar</button>
     </form>
   </section>

@@ -150,7 +150,16 @@ export const useCinemaStore = defineStore("cinema", {
         description: "Una vida extraordinaria contada con humor y emocion."
       }
     ],
-    reservations: storedReservations
+    reservations: storedReservations.length > 0 ? storedReservations : [
+  { id: 1, movieId: "padrino", movieTitle: "El padrino", time: "18:30", seats: ["A1", "A2", "A3"], userName: "Carlos", userDni: "12345678" },
+  { id: 2, movieId: "padrino", movieTitle: "El padrino", time: "21:00", seats: ["B1", "B2"], userName: "Maria", userDni: "23456789" },
+  { id: 3, movieId: "interestelar", movieTitle: "Interestelar", time: "21:30", seats: ["C1", "C2", "C3", "C4"], userName: "Lucas", userDni: "34567890" },
+  { id: 4, movieId: "matrix", movieTitle: "Matrix", time: "22:00", seats: ["A4", "A5"], userName: "Sofia", userDni: "45678901" },
+  { id: 5, movieId: "senor-anillos", movieTitle: "El senor de los anillos", time: "18:00", seats: ["D1", "D2", "D3"], userName: "Pedro", userDni: "56789012" },
+  { id: 6, movieId: "senor-anillos", movieTitle: "El senor de los anillos", time: "21:15", seats: ["B3", "B4", "B5", "B6"], userName: "Ana", userDni: "67890123" },
+  { id: 7, movieId: "pulp-fiction", movieTitle: "Pulp fiction", time: "21:00", seats: ["A1", "A2"], userName: "Diego", userDni: "78901234" },
+  { id: 8, movieId: "toy-story", movieTitle: "Toy story", time: "16:30", seats: ["C1"], userName: "Laura", userDni: "89012345" }
+]
   }),
   getters: {
     // Devuelve las peliculas marcadas para aparecer como destacadas.

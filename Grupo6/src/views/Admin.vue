@@ -3,6 +3,21 @@
 import { computed } from "vue";
 import { useCinemaStore } from "../stores/cinema";
 
+// Importamos el componente de barras de vue-chartjs y los modulos necesarios de chart.js
+import { Bar } from "vue-chartjs";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+} from "chart.js";
+
+// Registramos los modulos de Chart.js que vamos a usar
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
 const cinemaStore = useCinemaStore();
 
 // Cuenta la cantidad total de reservas registradas.
@@ -27,7 +42,6 @@ const ocupacionGlobal = computed(() => {
 // Ranking de peliculas ordenado por asientos vendidos
 const ranking = computed(() => {
   const conReservas = cinemaStore.reservasPorPelicula;
-  // Le agregamos las pelis sin reservas
   const conReservasIds = new Set(conReservas.map((r) => r.movieId));
   const sinReservas = cinemaStore.movies
     .filter((m) => !conReservasIds.has(m.id))
@@ -36,11 +50,30 @@ const ranking = computed(() => {
   return [...conReservas, ...sinReservas].sort((a, b) => b.asientos - a.asientos);
 });
 
-// Obtiene el valor mas alto del ranking para calcular el ancho de las barras.
-const maxAsientosRanking = computed(() => {
-  const max = Math.max(...ranking.value.map((r) => r.asientos), 1);
-  return max;
-});
+// Arma los datos del grafico de barras a partir del ranking de peliculas.
+// labels son los titulos y data son los asientos vendidos por cada una.
+const chartData = computed(() => ({
+  labels: ranking.value.map((r) => r.title),
+  datasets: [
+    {
+      label: "Asientos vendidos",
+      data: ranking.value.map((r) => r.asientos),
+      backgroundColor: "#e63946"
+    }
+  ]
+}));
+
+// Opciones de visualizacion del grafico: sin leyenda y eje Y desde cero.
+const chartOptions = {
+  responsive: true,
+  plugins: {
+    legend: { display: false },
+    title: { display: false }
+  },
+  scales: {
+    y: { beginAtZero: true, ticks: { precision: 0 } }
+  }
+};
 
 // Toma las ultimas cinco reservas para mostrarlas en la tabla del panel.
 const ultimasReservas = computed(() =>
@@ -99,7 +132,7 @@ function formatearPlata(monto) {
       </div>
     </div>
 
-    <!-- Ranking de peliculas (grafico de barras) -->
+    <!-- Ranking de peliculas con grafico de barras de Chart.js -->
     <div class="admin-panel">
       <h2>Ranking de peliculas por asientos vendidos</h2>
 
@@ -107,24 +140,8 @@ function formatearPlata(monto) {
         <p>Todavia no hay reservas para mostrar.</p>
       </div>
 
-      <div v-else class="ranking-grafico">
-        <div
-          v-for="item in ranking"
-          :key="item.movieId"
-          class="ranking-row"
-        >
-          <div class="ranking-label">{{ item.title }}</div>
-          <div class="ranking-bar-wrapper">
-            <div
-              class="ranking-bar"
-              :style="{ width: `${(item.asientos / maxAsientosRanking) * 100}%` }"
-            ></div>
-          </div>
-          <div class="ranking-value">
-            {{ item.asientos }} <small>({{ item.reservas }} reservas)</small>
-          </div>
-        </div>
-      </div>
+      <!-- Reemplazamos las barras manuales por un grafico real de Chart.js -->
+      <Bar v-else :data="chartData" :options="chartOptions" />
     </div>
 
     <!-- Ocupacion por pelicula -->

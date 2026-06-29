@@ -1,6 +1,5 @@
-<script setup>
-// Vista de paso 3: muestra los asientos de una funcion y confirma la reserva.
-import { computed, ref } from "vue";
+vue<script setup>
+import { computed, ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { useCinemaStore } from "../stores/cinema";
@@ -13,50 +12,53 @@ const cinemaStore = useCinemaStore();
 const asientosSeleccionados = ref([]);
 const mensaje = ref("");
 
-// Busca la pelicula que corresponde al id recibido en la URL.
 const pelicula = computed(() =>
   cinemaStore.movies.find((movie) => movie.id === route.params.movieId)
 );
 
-// Lee desde la URL el horario de la funcion seleccionada.
 const funcionSeleccionada = computed(() => route.params.time);
 
-// Valida que el horario de la URL exista para la pelicula elegida.
 const funcionExiste = computed(() =>
   (pelicula.value?.times || [pelicula.value?.time]).includes(funcionSeleccionada.value)
 );
 
-// Obtiene los asientos ya reservados para esta pelicula y este horario.
 const asientosOcupados = computed(() => {
-  if (!pelicula.value || !funcionExiste.value) {
-    return [];
-  }
-
+  if (!pelicula.value || !funcionExiste.value) return [];
   return cinemaStore.reservedSeatsByMovie(pelicula.value.id, funcionSeleccionada.value);
 });
 
-// Agrega o quita un asiento de la seleccion actual, evitando los ocupados.
+onMounted(() => {
+  const pendingRaw = sessionStorage.getItem("pendingReserva");
+  if (pendingRaw) {
+    const pending = JSON.parse(pendingRaw);
+    if (
+      pending.movieId === route.params.movieId &&
+      pending.time === route.params.time
+    ) {
+      asientosSeleccionados.value = pending.seats;
+      sessionStorage.removeItem("pendingReserva");
+    }
+  }
+});
+
 function alternarAsiento(seat) {
   mensaje.value = "";
-
-  if (asientosOcupados.value.includes(seat)) {
-    return;
-  }
-
+  if (asientosOcupados.value.includes(seat)) return;
   if (asientosSeleccionados.value.includes(seat)) {
-    asientosSeleccionados.value = asientosSeleccionados.value.filter(
-      (selectedSeat) => selectedSeat !== seat
-    );
+    asientosSeleccionados.value = asientosSeleccionados.value.filter(s => s !== seat);
     return;
   }
-
   asientosSeleccionados.value.push(seat);
 }
 
-// Confirma la reserva si el usuario esta logueado y eligio al menos un asiento.
 function reservar() {
   if (!authStore.isLoggedIn) {
-    mensaje.value = "Tenes que iniciar sesion para reservar.";
+    sessionStorage.setItem("pendingReserva", JSON.stringify({
+      movieId: pelicula.value.id,
+      time: funcionSeleccionada.value,
+      seats: asientosSeleccionados.value
+    }));
+    router.push({ path: "/login", query: { redirect: route.fullPath } });
     return;
   }
 
@@ -129,17 +131,7 @@ function reservar() {
         </div>
 
         <div class="actions">
-          <router-link
-            v-if="!authStore.isLoggedIn"
-            class="button ghost"
-            :to="{ path: '/login', query: { redirect: route.fullPath } }"
-          >
-            Iniciar sesion
-          </router-link>
-          <router-link
-            class="button ghost"
-            :to="`/peliculas/${pelicula.id}/funciones`"
-          >
+          <router-link class="button ghost" :to="`/peliculas/${pelicula.id}/funciones`">
             Cambiar funcion
           </router-link>
           <button class="button" type="button" @click="reservar">Reservar asientos</button>
